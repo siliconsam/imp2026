@@ -41,7 +41,9 @@
 !     (a hangover from the SKIMP version)
 !   * Corrected ISWORK to only be true for full-size string work blocks
 
-%external %routine pass2( %integername No Stats, No Faults, %integer Options)
+%externalstring(255) P2 Version = "Intel-x86 2026.11.28"
+
+%external %routine pass2( %integername No Faults, %integer Options)
 
     %include "IMP:Stream3L.inc"
     %include "IMP:Option3L.inc"
@@ -208,7 +210,7 @@
     %constinteger Short Size     = 2
     %constinteger Long Size      = 4
     %constinteger Long Real Size = 8
-    %constinteger Extended Real Size = 10
+!    %constinteger Extended Real Size = 10
 
     ! JDM JDM processor word sizes ( in bytes )
     %constinteger cWordSize     = 4
@@ -2826,6 +2828,14 @@ esac:
         putcodestring(filename)
         writeifrecord(IF SOURCE)
     %end { of "dump sourcename" }
+
+    ! add a comment to the IBJ file
+    %routine dumpcomment(%string(255) comment)
+        %string(255) s
+        s = """".comment.""""
+        putcodestring(s)
+        writeifrecord(IF COMMENT)
+    %end { of "dump comment" }
 
     ! Plant a request to the linker for the external name, and
     ! return an index number to refer to it with in future
@@ -7024,8 +7034,6 @@ done:
                     ! must be %own or %external - use adump to put it in DATA segment
 
                     ! Detect non-zero assignment to %record %name
-!                    warn(11) %if (decvar_type = record type) %and (decvar_form = name form) %and (last pushi # 0)
-!                    warn(11) %if (decvar_type = record type) %and (decvar_form # name form) %and (last pushi # 0)
                     warn(11) %if (decvar_type = record type) %and (decvar_form # name form) %and (last pushi # 0)
 
                     decvar_scope = DATA
@@ -8914,16 +8922,32 @@ c( * ):
         ! Tell the linker our source file name
         dumpsourcename( the source file name )
 
-        ! predefine the perms for the linker
-        ! We ignore the number (j) because we know they are in sequence
+        { Show the Pass2 version in the IBJ file }
+        %if (diagnose&1024 # 0) %then dumpcomment( "Pass2 Version '".P2 version."'" )
+
+        { predefine the perms for the linker   }
+        { Ignore the number (j) -              }
+        { because they are already in sequence }
+        %if (diagnose&2048 # 0) %then dumpcomment( "Start Perms List" )
         %for i=1,1,lastperm %cycle
             j = externalref(permname(i))
         %repeat
-        ! Add some "hidden" routines
+        %if (diagnose&4096 # 0) %then dumpcomment( "End Perms List" )
+
+        { Add some "hidden" routines }
+        %if (diagnose&8192 # 0) %then dumpcomment( "Start Hidden Perms List" )
         check1 = externalref(hidden name(1))
         check2 = externalref(hidden name(2))
         check3 = externalref(hidden name(3))
         lasthidden = lastperm + 3
+        %if (diagnose&16384 # 0) %then dumpcomment( "End Hidden Perms List" )
+
+        { Show the Pass2 version in the listing }
+        select output( listing )
+        printstring("         Edinburgh IMP77 Compiler - Pass2 Version ")
+        printstring( p2 version )
+        newlines(2)
+        select output(object out)
 
     %end { of "Initialise Pass2" }
 

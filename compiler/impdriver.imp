@@ -1,6 +1,9 @@
 
+%externalstring(255) %spec P1 Version
 %externalroutinespec PASS1(%integername No stats, No Faults, No Warnings, %integer Options)
-%externalroutinespec PASS2(%integername No stats, No Faults, %integer Options)
+
+%externalstring(255) %spec P2 Version
+%externalroutinespec PASS2(%integername No Faults, %integer Options)
 
 %external %routine impdriver %alias "__impmain"
 
@@ -24,19 +27,12 @@
         %false
     %end
 
-!    printstring("ARG#=");write(getargcount,0);newline
-!    printstring("PROG=".getarg(0));newline
-
     imp defs   = ""
     imp source = ""
     imp mode   = ""
     imp defs   = getarg(1) %if (getargcount > 1)
     imp source = getarg(2) %if (getargcount > 2)
     imp mode   = getarg(3) %if (getargcount > 3)
-
-!printstring("DEFS=".imp defs);newline
-!printstring(" SRC=".imp source);newline
-!printstring("MODE=".imp mode);newline
 
     %if (imp defs # "") %and (imp source # "") %start
 
@@ -60,12 +56,6 @@
         list file = imp prefix.".lst"
         code file = imp prefix.".cod"
 
-!printstring("IMP FILE=".imp file); newline
-!printstring("ICD FILE=".icd file); newline
-!printstring("IBJ FILE=".ibj file); newline
-!printstring("LiST FILE=".list file); newline
-!printstring("CODE FILE=".code file); newline
-  
         No Stats = 0
         No Warnings = 0
         No Faults = 0
@@ -74,19 +64,26 @@
         options = options!LL Trace %if (get env as integer( "IMP_PASS1_DIAGNOSE" )&2 # 0)
         options = options!LL Mon %if (get env as integer( "IMP_PASS1_DIAGNOSE" )&1 # 0)
 
+        newline
+        printstring( " Pass1 Version = ".P1 Version ); newline
+        printstring( " Pass2 Version = ".P2 Version ); newline
+        newline
+
         %if run pass( imp mode, "pass1" ) %start
             open input( source, imp file )
             open input( predef in, def file )
             open binary output( icode out, icd file )
             open output( listing, list file )
+
             select input( predef in )
 
             PASS1(No stats, No Faults, No Warnings, Options)
 
             select output(report)
-            printstring("#Stats=");write(No Stats,0); newline
-            printstring("#Warnings=");write(No Warnings,0); newline
-            printstring("#Faults=");write(No Faults,0); newline
+            newline
+            printstring(" #Stats=");write(No Stats,0); newline
+            printstring(" #Warnings=");write(No Warnings,0); newline
+            printstring(" #Faults=");write(No Faults,0); newline
 
             select output ( icode out )
             close output
@@ -107,7 +104,7 @@
 
             options = options!XX Show ICode %if (get env as integer( "IMP_DIAGNOSE" )&16 # 0)
 
-            PASS2(No Stats, No Faults, Options )
+            PASS2( No Faults, Options )
 
             select output( object out )
             close output

@@ -43,7 +43,7 @@
 {      2) has 32-bit and 8-bit arithmetic instructions         }
 {      3) base address byte holds the least significant byte   }
 
-%externalstring(15) P1 Version = "8.4-2026.11.26"
+%externalstring(15) P1 Version = "8.4-2026.11.28"
 
 ! This source file is using the IMP: mechanism to determine the folder
 ! containing the requested include file
@@ -2626,8 +2626,7 @@ c(62):      { CWORD }
 c(72):      { REPEAT }
             pop label(0)
             def lab(label+1) %if (lmode&32 # 0)
-            access = 0
-            ->top
+            ->atop
 
 c(69):      { FINISH }
             pop label(1)
@@ -2678,8 +2677,7 @@ c(64):      { ON event }
 c(104):     { L [label] }
             add operation(iCodeJUMP, tag(x)_index)
             inhibit = 1
-            access = 0
-            ->top
+            ->atop
 
 c(149):     { LAB }
             stats = stats-1
@@ -2700,8 +2698,7 @@ c(63):      { EXIT }
             labxx = labxx+1 %if (x = 32)    { continue }
             add operation(iCodeGOTO, labxx)
             dict(j) = dict(j)!x             { show given }
-            access = 0
-            ->top
+            ->atop
 
 c(50):      { ACOMP }
             add char( iCodeCOMPAREA )
@@ -2745,8 +2742,7 @@ c(65):      { SIGNAL }
             pop lit
             add operation(iCodeEVENT, lit)
             fault(10) %unless (0 <= lit <= 15)
-            access = 0
-            ->top
+            ->atop
 
 c(51):      { EQ }
             add char( iCodeASSVAL )
@@ -3074,8 +3070,7 @@ inst:       pop def %if (pending # 0)     { OWNT (x=0) }
 c(swit):    { S [switch] ==105 }
             add operation(iCodeSJUMP, tag(x)_index)
             inhibit = 1
-            access = 0
-            ->top
+            ->atop
 
 c(134):     { SWID }
             def(x)
@@ -3309,7 +3304,7 @@ SetLit:     pstack(pending) = lit
     tag(0) = 0
     tag(0)_flags = 7                        { %begin tag! }
     hash(x) = 0 %for x = 0, 1, max names
-    printstring("         Edinburgh IMP77 Compiler - Version ")
+    printstring("         Edinburgh IMP77 Compiler - Pass1 Version ")
     printstring(P1 Version)
     newlines(2)
 

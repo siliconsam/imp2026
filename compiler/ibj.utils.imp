@@ -17,6 +17,42 @@
         %finish
     %end
 
+    %string(15) %function ibj2s( %integer x )
+        %string(15) s
+        %switch sw(0:31)
+
+        ->sw(x&31)
+    sw(  0 ):   s = "IF OBJ"        ; ->esac { A - plain object code }
+    sw(  1 ):   s = "IF DATA"       ; ->esac { B - data section offset code word }
+    sw(  2 ):   s = "IF CONST"      ; ->esac { C - const section offset code word }
+    sw(  3 ):   s = "IF DISPLAY"    ; ->esac { D - display section offset code word }
+    sw(  4 ):   s = "IF JUMP"       ; ->esac { E - unconditional jump to label }
+    sw(  5 ):   s = "IF JCOND"      ; ->esac { F - cond jump to label JE, JNE, JLE, JL, JGE, JG }
+    sw(  6 ):   s = "IF CALL"       ; ->esac { G - call a label }
+    sw(  7 ):   s = "IF LABEL"      ; ->esac { H - define a label }
+    sw(  8 ):   s = "IF FIXUP"      ; ->esac { I - define location for stack fixup instruction }
+    sw(  9 ):   s = "IF SETFIX"     ; ->esac { J - stack fixup <location> <amount> }
+    sw( 10 ):   s = "IF REQEXT"     ; ->esac { K - external name spec }
+    sw( 11 ):   s = "IF REFLABEL"   ; ->esac { L - relative address of label (JDM JDM new IBJ command) }
+    sw( 12 ):   s = "IF REFEXT"     ; ->esac { M - external name relative offset code word (call external) }
+    sw( 13 ):   s = "IF BSS"        ; ->esac { N - BSS section offset code word }
+    sw( 14 ):   s = "IF COTWORD"    ; ->esac { O - Constant table word }
+    sw( 15 ):   s = "IF DATWORD"    ; ->esac { P - Data section word (repeated) with repeat count }
+    sw( 16 ):   s = "IF SWTWORD"    ; ->esac { Q - switch table entry - actually a label ID }
+    sw( 17 ):   s = "IF SOURCE"     ; ->esac { R - name of the source file }
+    sw( 18 ):   s = "IF DEFEXTCODE" ; ->esac { S - define a code label that is external }
+    sw( 19 ):   s = "IF DEFEXTDATA" ; ->esac { T - define a data label that is external }
+    sw( 20 ):   s = "IF SWT"        ; ->esac { U - switch table offset code word }
+    sw( 21 ):   s = "IF LINE"       ; ->esac { V - line number info for debugger }
+    sw( 22 ):   s = "IF ABSEXT"     ; ->esac { W - external name absolute offset code word (data external) }
+    sw( 23 ):   s = "IF VERSION"    ; ->esac { X - IBJ file format version }
+    sw( 24 ):   s = "IF COMMENT"    ; ->esac { Y - comment text }
+
+    sw(  * ):   s = "IF ****"       ; ->esac { ? - unknown/illegal IBJ record type }
+esac:
+        %result = s
+    %end
+    
     %external %routine writehex(%integer n, places)
         %integer p, shift
 
@@ -36,9 +72,13 @@
     ! <length> is a single hex digit, length refers to byte count (2 chars) of data.
     ! <data> output each ibj data byte as 2 hex digits
     %external %routine writeifrecord( %integer type )
+        %owninteger count = 0
         %integer i
 
         %if (type # 0) %or (objectlen > 0) %start
+            { Another IBJ record }
+            count = count + 1
+
             select output(Object Out)
 
             ! Indicate the ibj datatype
@@ -47,7 +87,13 @@
             ! optionally check the amount of ibj data
             ! (need to declare the abort routine as external)
             ! However abort is embedded in the pass2 code!!!
-!            %if (objectlen > 255) %then abort("Intermediate file record too long")
+            %if (objectlen > 255) %start
+                select output( 0 )
+                newline
+                print string("IBJ file record (");write(count,0);printstring(") type=".ibj2s(type)." too long")
+                newline
+                select output( old output stream )
+            %finish
 
             ! indicate the length of actual ibj data
             writenibble(objectlen>>4)
