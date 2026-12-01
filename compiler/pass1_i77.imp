@@ -43,7 +43,7 @@
 {      2) has 32-bit and 8-bit arithmetic instructions         }
 {      3) base address byte holds the least significant byte   }
 
-%externalstring(15) P1 Version = "8.4-2026.11.28"
+%externalstring(255) P1 Version = "8.4 @2026.12.01 21:59"
 
 ! This source file is using the IMP: mechanism to determine the folder
 ! containing the requested include file
@@ -799,6 +799,35 @@ esac:
                 newline
             %end { of "trace analysis" }
 
+!                %routine dumpsymbol(%integer c)
+!                    %integer outch
+!
+!                    outch = c
+!                    %if (c = 0) %then outch = ' '
+!                    %if (c = 1) %then outch = '%'
+!                    %if (c = 2) %then outch = '{'
+!                    %if (c = 3) %then outch = ff
+!
+!                    printsymbol('"')
+!                    %if (outch = nl) %start
+!                        printstring("nl")
+!                    %finish %else %if (outch = ff) %start
+!                        printstring("ff")
+!                    %finish %else %start
+!                        printsymbol(outch&127)
+!                    %finish
+!                    printsymbol('"')
+!                %end
+
+            %routine get sym
+                readsymbol(sym)
+                abandon(5) %if (sym < 0)
+                pos = pos+1 %if (pos # 133)
+                char(pos) = sym
+                printsymbol(sym) %if (list <= 0)
+                column = column+1
+            %end { of "get sym" }
+
             %routine read sym
                 %owninteger last = 0
                 %constbyteintegerarray mapped(0:127) = %c
@@ -818,22 +847,12 @@ esac:
                 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O',
                 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W',
                 'X', 'Y', 'Z',  2 , '|', '}', '~',  0
-
                 {   0 = space                         }
                 {   1 = %                             }
                 {   2 = {                             }
                 {   3 = ff                            }
                 {   other values represent themselves }
                 {   39 = ''''                         }
-
-                %routine get sym
-                    readsymbol(sym)
-                    abandon(5) %if (sym < 0)
-                    pos = pos+1 %if (pos # 133)
-                    char(pos) = sym
-                    printsymbol(sym) %if (list <= 0)
-                    column = column+1
-                %end { of "get sym" }
 
                 %routine nl getsym
                     %if (sym = nl) %start
@@ -926,6 +945,19 @@ esac:
                             nl getsym
                             %continue
                         %finish
+
+!                            %if (sym = '.') %start
+!                                %if (diag&1024 # 0) %start
+!                                    select output( 0 )
+!                                    printstring(" '.' detected")
+!                                    printstring(" Line=");write(lines,0);
+!                                    printstring(" Pos=");write(pos,0);
+!                                    printstring(" symtype="); write(symtype,0)
+!                                    printstring(" nextsym="); dumpsymbol(mapped(nextsymbol))
+!                                    newline
+!                                    select output( old output stream )
+!                                %finish
+!                            %finish
 
                         { an ordinary symbol ? }
                         key = kdict(sym)
@@ -3311,7 +3343,9 @@ SetLit:     pstack(pending) = lit
     hash(x) = 0 %for x = 0, 1, max names
     add operation(iCodeLANG, 0)
 
-    diag=63 %if (Options&LL Trace # 0) { JDM hack }
+    diag = 0
+    diag = diag ! 63 %if (Options&LL Trace # 0) { JDM hack }
+    diag = diag ! get env as integer( "IMP_PASS1_DIAGNOSE" )
 
     compile block(0, 0, max dict, 0, 0)
     add char(iCodeEOF)                    { for bouncing off }

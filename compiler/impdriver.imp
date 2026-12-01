@@ -12,6 +12,8 @@
     %string(255) imp defs, imp mode
     %string(255) imp source, imp prefix, imp extension
     %string(255) def file, imp file, icd file, ibj file, list file, code file
+    %integer diagnostics = 0
+    %string(255) ImpDriver version = "2.0 @2026.12.01"
 
     %include "IMP:Stream3L.inc"
     %include "IMP:Option3L.inc"
@@ -61,12 +63,17 @@
         No Faults = 0
         options = LL Predef!LL List!LL Report
 
-        options = options!LL Trace %if (get env as integer( "IMP_PASS1_DIAGNOSE" )&2 # 0)
-        options = options!LL Mon %if (get env as integer( "IMP_PASS1_DIAGNOSE" )&1 # 0)
+        diagnostics = get env as integer( "IMP_DRIVER_DIAGNOSE" )
+        options = options!LL Trace %if (diagnostics&2 # 0)
+        options = options!LL Mon %if (diagnostics&1 # 0)
 
-        newline
-        printstring( " Pass1 Version = ".P1 Version ); newline
-        printstring( " Pass2 Version = ".P2 Version ); newline
+        { If required display the ImpDriver+Pass1+Pass2 versions }
+        %if (diagnostics&4 # 0) %start
+            newline
+            printstring( " IMP Driver Version = ".IMP Driver Version ); newline
+            printstring( " Pass1 Version = ".P1 Version ); newline
+            printstring( " Pass2 Version = ".P2 Version ); newline
+        %finish
         newline
 
         %if run pass( imp mode, "pass1" ) %start
