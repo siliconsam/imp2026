@@ -43,7 +43,7 @@
 {      2) has 32-bit and 8-bit arithmetic instructions         }
 {      3) base address byte holds the least significant byte   }
 
-%externalstring(255) P1 Version = "8.4 @2026.12.01 21:59"
+%externalstring(255) P1 Version = "8.4.004-2026.12.03@11:54"
 
 ! This source file is using the IMP: mechanism to determine the folder
 ! containing the requested include file
@@ -231,6 +231,8 @@
     %owninteger tty          = 0          { non-zero if listing to tty }
     %owninteger control      = 0
     %owninteger diag         = 0          { diagnose flags }
+    %owninteger latestx      = 0          { last iCodePUSH tag }
+    %owninteger  res warn    = 0          { position of %RESULT fault }
     %integer hash value
     %shortintegerarray hash(0:max names)
     %record(tagfm)%array tag(0:max tag)
@@ -440,7 +442,7 @@ more:       newline
         { -5 : -1  - warnings }
         {  1 : 22  - errors }
         %routine fault(%integer n)
-            %switch fm(-5:23)
+            %switch fm(-5:24)
             %integer st
 
             %routine print ss
@@ -489,7 +491,7 @@ more:       newline
                 No Warnings = No Warnings + 1 %if (n < 0)
                 No Faults   = No Faults + 1   %if (n > 0)
 
-                ->fm(n) %if (-5 <= n <= 22)
+                ->fm(n) %if (-5 <= n <= 23)
 
                 printstring("Unspecified fault")
                 write(n, 2)
@@ -615,6 +617,15 @@ fm(21):         printstring("context ".get ident(this))
                 ->esac
 
 fm(22):         printstring("format")
+                print ss
+                ->esac
+
+fm(23):         pos1 = res warn
+                res warn = 0
+                printstring("map returns invalid local ")
+                printsymbol('"')
+                printstring(get ident(latestx))
+                printsymbol('"')
                 print ss
                 ->esac
 
@@ -2370,8 +2381,9 @@ gn:             %if (next = 0) %start                       { end of phrase }
             %end { of "def s lab" }
 
             %routine call
-                %record(tagfm)%name T
+                %record(tagfm)%name t
 
+{JDM#53}        latestx = x
                 t == tag(x)
                 add operation(iCodePUSH, t_index)
                 access = 0 %if (t_flags&closed # 0)     { never comes back }
@@ -2759,8 +2771,12 @@ cop:        { invert the condition }
             clab = clab-cnest(cp)&1
             ->top
 
-c(78):      { FRESULT }
 c(79):      { MRESULT }
+{JDM#53}    %if (x = iCodeMAP) %and (latestx > local) %and (tag(latestx)_flags&own bit = 0) %start
+                res warn = pos1
+                fault(23)
+            %finish
+c(78):      { FRESULT }
 c(80):      { BACK ==return, true, false }
             open = 0
             access = 0
@@ -2960,6 +2976,7 @@ c(108):     { NA  [name array]}
 c(109):     { NAN [namearrayname]}
 c(165):     { NLAB }
             k = tag(x)_index
+{JDM#53}    latestx = x
             %if (k < 0) %start
                 add operation(iCodeSELECT, -k)
             %finish %else %start

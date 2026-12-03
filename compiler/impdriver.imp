@@ -13,7 +13,7 @@
     %string(255) imp source, imp prefix, imp extension
     %string(255) def file, imp file, icd file, ibj file, list file, code file
     %integer diagnostics = 0
-    %string(255) ImpDriver version = "2.0 @2026.12.01"
+    %string(255) Driver version = "2.0 2026.12.01@12:00"
 
     %include "IMP:Stream3L.inc"
     %include "IMP:Option3L.inc"
@@ -70,9 +70,9 @@
         { If required display the ImpDriver+Pass1+Pass2 versions }
         %if (diagnostics&4 # 0) %start
             newline
-            printstring( " IMP Driver Version = ".IMP Driver Version ); newline
-            printstring( " Pass1 Version = ".P1 Version ); newline
-            printstring( " Pass2 Version = ".P2 Version ); newline
+            printstring( " Driver Version = ".Driver Version ); newline
+            printstring( " Pass1  Version = ".P1 Version ); newline
+            printstring( " Pass2  Version = ".P2 Version ); newline
         %finish
         newline
 
