@@ -2772,7 +2772,7 @@ cop:        { invert the condition }
             ->top
 
 c(79):      { MRESULT }
-{JDM#53}    %if (x = iCodeMAP) %and (latestx > local) %and (tag(latestx)_flags&own bit = 0) %start
+{JDM#53}    %if (x = iCodeMAP) %and (latestx > local) { %and (tag(latestx)_flags&own bit = 0) } %start
                 res warn = pos1
                 fault(23)
             %finish
